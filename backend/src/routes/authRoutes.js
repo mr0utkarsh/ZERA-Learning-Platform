@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.post('/signup', authLimiter, ctrl.signup);
 router.post('/login', authLimiter, ctrl.login);
+router.post('/admin/login', authLimiter, ctrl.adminLogin);
 router.post('/logout', ctrl.logout);
 router.get('/me', authenticate, ctrl.me);
 

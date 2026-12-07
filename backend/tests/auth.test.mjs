@@ -76,6 +76,36 @@ describe('Authentication', () => {
       expect(res.status).toBe(401);
     });
 
+    it('allows only admin roles through the admin login route', async () => {
+      const email = uniqueEmail();
+      const password = 'AdminPass123';
+      await prisma.user.create({
+        data: {
+          name: 'Test Admin',
+          email,
+          passwordHash: await bcrypt.hash(password, 12),
+          role: 'ADMIN',
+          status: 'ACTIVE',
+          emailVerified: true,
+        },
+      });
+
+      const admin = await request(app).post('/api/auth/admin/login').send({ email, password });
+      expect(admin.status).toBe(200);
+      expect(admin.body.data.user.role).toBe('ADMIN');
+      expect(admin.body.data.token).toBeUndefined();
+      expect(admin.headers['set-cookie'].join(';')).toMatch(/zera_token=.*HttpOnly/i);
+
+      const { payload } = await signupStudent(request(app));
+      const student = await request(app).post('/api/auth/admin/login').send({
+        email: payload.email,
+        password: payload.password,
+      });
+      expect(student.status).toBe(401);
+      expect(student.body.message).toBe('Invalid email or password');
+      expect(student.headers['set-cookie']).toBeUndefined();
+    });
+
     it('rejects unknown email with the same generic message', async () => {
       const res = await request(app).post('/api/auth/login').send({ email: 'ghost@nowhere.dev', password: 'Passw0rd123' });
       expect(res.status).toBe(401);

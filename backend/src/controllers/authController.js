@@ -56,14 +56,16 @@ async function signup(req, res, next) {
   }
 }
 
-async function login(req, res, next) {
+async function passwordLogin(req, res, next, allowedRoles = null) {
   try {
     requireFields(req.body, ['email', 'password']);
     const email = String(req.body.email).trim().toLowerCase();
     const password = String(req.body.password);
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) throw unauthorized('Invalid email or password');
+    if (!user || (allowedRoles && !allowedRoles.includes(user.role))) {
+      throw unauthorized('Invalid email or password');
+    }
     if (user.status === AccountStatus.SUSPENDED) throw unauthorized('This account has been suspended');
     if (user.status === AccountStatus.INVITED) throw unauthorized('This invitation has not been accepted yet');
     if (user.status === AccountStatus.PENDING) throw unauthorized('This account is awaiting approval');
@@ -78,6 +80,14 @@ async function login(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+async function login(req, res, next) {
+  return passwordLogin(req, res, next);
+}
+
+async function adminLogin(req, res, next) {
+  return passwordLogin(req, res, next, [Role.ADMIN, Role.SUPER_ADMIN]);
 }
 
 async function logout(req, res) {
@@ -213,7 +223,7 @@ async function acceptAdminInvite(req, res, next) {
 }
 
 module.exports = {
-  signup, login, logout, me,
+  signup, login, adminLogin, logout, me,
   verifyEmailOtp, resendEmailOtp,
   forgotPassword, verifyResetOtp, resetPassword,
   acceptAdminInvite,
