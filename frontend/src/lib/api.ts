@@ -1,9 +1,9 @@
 /**
  * Typed API client for the ZERA backend.
  *
- * The base URL comes from VITE_API_URL (the deployed Railway backend). In local
- * dev the Vite proxy forwards /api to the backend, so a relative base works too.
- * The bearer token is attached automatically and cleared on 401.
+ * Production requests use the same-origin /api path so the hosting rewrite can
+ * route them to the backend. In local dev, VITE_API_URL can override the Vite
+ * proxy target. The bearer token is attached automatically and cleared on 401.
  */
 
 /**
@@ -15,7 +15,9 @@
  * every request can safely append "/api/..." exactly once, so we never end
  * up calling /api/api/... .
  */
-const RAW_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || '';
+const RAW_BASE = import.meta.env.PROD
+  ? ''
+  : (import.meta.env.VITE_API_URL as string | undefined)?.trim() || '';
 
 export const API_ORIGIN = RAW_BASE.replace(/\/+$/, '').replace(/\/api$/, '');
 

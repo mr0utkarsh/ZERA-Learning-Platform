@@ -1,9 +1,8 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// VITE_API_URL points the frontend at the deployed backend (Railway). In local
-// dev it defaults to the backend on :5000. It is a PUBLIC value by design: only
-// non-secret config ever reaches the browser.
+// In local dev, VITE_API_URL can override the backend on :5000. It is a PUBLIC
+// value by design; production API calls use the Vercel same-origin rewrite.
 export default defineConfig({
   plugins: [react()],
   server: {

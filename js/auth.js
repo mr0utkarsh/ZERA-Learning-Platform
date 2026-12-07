@@ -10,7 +10,8 @@
   }
 
   function setToken(token) {
-    api.setToken(token);
+    if (typeof token === 'string' && token) api.setToken(token);
+    else api.clearToken();
   }
 
   function clearSession() {
@@ -127,6 +128,9 @@
           });
 
           const user = result.data.user;
+          if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
+            throw new Error('This account does not have admin access.');
+          }
           setUser({ ...user, isLoggedIn: true });
           setToken(result.data.token);
           showMessage(messageEl, 'Admin login successful. Redirecting to the admin dashboard.', 'success');
@@ -168,12 +172,17 @@
 
     const logoutBtn = document.getElementById('logoutBtn');
     if (logoutBtn) {
-      logoutBtn.addEventListener('click', function () {
+      logoutBtn.addEventListener('click', async function () {
         // The admin console and the student app share one origin and one
         // localStorage session, so the redirect target follows the page the
         // user is signing out of.
-        clearSession();
-        window.location.href = isAdminPage() ? './admin-login.html' : './login.html';
+        try {
+          if (!api.getToken()) await api.auth.logout();
+          clearSession();
+          window.location.href = isAdminPage() ? './admin-login.html' : './login.html';
+        } catch (error) {
+          showMessage(document.getElementById('authMessage'), error.message || 'Logout failed.', 'error');
+        }
       });
     }
 

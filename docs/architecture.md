@@ -87,9 +87,9 @@ Gemini-powered features require `GEMINI_API_KEY`. Password reset and OTP deliver
 
 `EMAIL_FROM` accepts either a bare address (`no-reply@zera.app`) or a display-name form (`ZERA Live <no-reply@zera.app>`); the address and the display name are resolved separately and used as the sender on both transports. Brevo only accepts senders that are verified on the account, so the configured value must match a verified sender.
 
-### Deployment constraint: Railway blocks outbound SMTP
+### Deployment mail configuration
 
-Railway disables outbound SMTP (ports 25, 465, 587, 2525) on the Free, Trial, and Hobby plans — SMTP is available from the Pro plan upward. On those plans the SMTP relay times out before it can authenticate, so `EMAIL_PROVIDER` must be `brevo` (or another provider's HTTPS API) for mail to be delivered from the deployed service. Adding the deployment's egress IPs to the provider's authorized-IP list does not help, because the connection never reaches the provider.
+Configure email credentials on the Render backend service, not in the Vercel frontend project. The app supports SMTP and the Brevo HTTPS API; if SMTP is unavailable on the selected hosting plan, use the HTTPS API transport instead.
 
 ## GitHub Pages compatibility
 
@@ -131,7 +131,7 @@ The published routes are:
 | `/admin-students.html` | student management (search, filter, suspend, role, delete) |
 | `/admin-invites.html` | administrator invitations (invite, approve, revoke) |
 
-The console talks to the same backend as the SPA. `js/api.js` resolves its origin from `window.location.origin`, so the pages use the same-origin `/api` prefix that `frontend/vercel.json` proxies to the Railway backend, and they share one session in `localStorage` (`zera_token`, `zera_user`).
+The console talks to the same backend as the SPA. `js/api.js` resolves its origin from `window.location.origin`, so the pages use the same-origin `/api` prefix that `frontend/vercel.json` proxies to the Render backend, and they share one session in `localStorage` (`zera_token`, `zera_user`).
 
 Access is guarded in two places: the backend requires an `ADMIN` or `SUPER_ADMIN` account for every `/api/admin` route, and the pages themselves check the stored session before rendering, sending a missing or non-administrator session back to `/admin-login.html`. Signing out of the console returns to `/admin-login.html`; signing out of the student app returns to `/login`.
 

@@ -67,16 +67,24 @@
     }
   };
 
-  const clearSession = () => {
+  const clearToken = () => {
     try {
       global.localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* private browsing: the session simply will not persist */
+    }
+  };
+
+  const clearSession = () => {
+    try {
+      clearToken();
       global.localStorage.setItem(USER_KEY, JSON.stringify({ isLoggedIn: false }));
     } catch {
       /* ignore */
     }
   };
 
-  const isLoggedIn = () => Boolean(getToken());
+  const isLoggedIn = () => Boolean(getToken()) || Boolean(getUser().isLoggedIn);
 
   // ─── Errors ─────────────────────────────────────────────────────────────────
 
@@ -180,6 +188,7 @@
     signup: (body) => request('/auth/signup', { method: 'POST', body, auth: false, raw: true }),
     login: (body) => request('/auth/login', { method: 'POST', body, auth: false, raw: true }),
     adminLogin: (body) => request('/auth/admin/login', { method: 'POST', body, auth: false, raw: true }),
+    logout: () => request('/auth/logout', { method: 'POST', auth: false }),
     forgotPassword: (body) => request('/auth/forgot-password', { method: 'POST', body, auth: false, raw: true }),
     resetPassword: (body) => request('/auth/reset-password', { method: 'POST', body, auth: false, raw: true }),
     me: () => request('/auth/me')
@@ -286,6 +295,7 @@
     // Session
     getToken,
     setToken,
+    clearToken,
     getUser,
     setUser,
     clearSession,

@@ -22,7 +22,7 @@
    * browser lands on the admin login form instead of the student app.
    */
   function requireAdminSession() {
-    if (!api.getToken()) {
+    if (!api.isLoggedIn()) {
       window.location.href = ADMIN_LOGIN;
       return false;
     }

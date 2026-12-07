@@ -44,7 +44,13 @@ before(async () => {
   process.env.GROQ_API_KEY = 'gsk_TESTKEY0000000000000000000000000000000000000000000000000';
   process.env.OPENROUTER_API_KEY = 'sk-or-v1-TESTKEY0000000000000000000000000000000000000000000';
   process.env.DEEPSEEK_API_KEY = 'sk-TESTKEY00000000000000000000000000';
-  process.env.DEEPSEEK_API_KEY = 'sk-TESTKEY00000000000000000000000000';
+  process.env.TOGETHER_API_KEY = 'test-together-key';
+  process.env.HUGGINGFACE_API_KEY = 'hf_test-key';
+  process.env.CLOUDFLARE_API_KEY = 'cfut_test-key';
+  process.env.CLOUDFLARE_ACCOUNT_ID = 'test-cloudflare-account';
+  process.env.MISTRAL_API_KEY = 'mstrl_test-key';
+  process.env.COHERE_API_KEY = 'cohere_test-key';
+  process.env.NVIDIA_API_KEY = 'nvapi-test-key';
   process.env.ELEVENLABS_API_KEY = 'sk_TESTELEVENLABSKEY00000000000000000000000000';
 });
 

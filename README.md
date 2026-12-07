@@ -8,7 +8,7 @@ persistent database, and configurable AI providers.
 ## Architecture
 
 - `frontend/` — React 18 + TypeScript + Vite + Tailwind CSS (Vite build, Vercel-ready).
-- `backend/` — Node.js ESM + Express 4 + Prisma 5 + PostgreSQL (Railway-ready).
+- `backend/` — Node.js ESM + Express 4 + Prisma 5 + PostgreSQL (Render-ready).
 - Database — Supabase PostgreSQL, migrations tracked in `backend/prisma/migrations`.
 - File storage — private Supabase Storage buckets with short-lived signed URLs.
 - AI — server-side provider abstraction with failover `gemini -> groq -> openrouter -> deepseek`. Keys stay server-side.
@@ -42,17 +42,18 @@ npm install
 npm run dev
 ```
 
-Production build:
+Production build (the Vercel deployment uses its same-origin `/api` rewrite;
+do not configure `VITE_API_URL` in Vercel):
 
 ```bash
 cd frontend
-VITE_API_URL=https://<your-backend> npm run build
+npm run build
 ```
 
 ## Deployment
 
-- Frontend → Vercel (project root `frontend/`, `npm run build` → `dist/`).
-- Backend → Railway (start command `npx prisma migrate deploy && node src/server.js`, health check `/api/health`).
+- Frontend → Vercel (project root `frontend/`, `npm run build` → `dist/`; API requests use the same-origin rewrite in `frontend/vercel.json`).
+- Backend → Render (health check `/api/health`; configure its environment from `render.yaml`).
 - Database → Supabase PostgreSQL. Apply migrations with `prisma migrate deploy` at deploy time.
 - Never commit secrets. Service-role keys stay on the server.
 

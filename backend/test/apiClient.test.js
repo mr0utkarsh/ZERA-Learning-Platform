@@ -258,6 +258,15 @@ test('session helpers round-trip and clear', () => {
   deepEqual(api.getUser(), { isLoggedIn: false });
 });
 
+test('supports cookie-backed sessions without retaining a bearer token', () => {
+  const { api } = loadClient({ storage: createStorage({ zera_token: 'stale-token' }) });
+  api.setUser({ role: 'ADMIN', isLoggedIn: true });
+  api.clearToken();
+
+  assert.equal(api.getToken(), null);
+  assert.equal(api.isLoggedIn(), true);
+});
+
 test('survives a storage backend that throws', () => {
   const hostile = {
     getItem() { throw new Error('blocked'); },
